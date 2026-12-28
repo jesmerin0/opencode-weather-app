@@ -1,4 +1,4 @@
-import { geocodeCity, getCurrentWeather } from "./api.ts";
+import { geocodeCity, getCurrentWeather, get7DayForecast } from "./api.ts";
 import { temperature } from "./colors.ts";
 import { getConfigPath, saveConfig } from "./storage.ts";
 import {
@@ -7,6 +7,7 @@ import {
   pause,
   printDivider,
   printError,
+  printForecastTable,
   printSuccess,
   prompt,
 } from "./ui.ts";
@@ -223,4 +224,65 @@ export async function toggleUnit(config: AppConfig): Promise<void> {
   printSuccess(`\nUnidad cambiada a ${formatUnit(config.unit)}.`);
   console.log(`Configuración guardada en: ${getConfigPath()}`);
   pause();
+}
+
+export async function show7DayForecast(config: AppConfig): Promise<void> {
+  let city: City | null = null;
+
+  if (config.defaultCity) {
+    const confirm = prompt(
+      `\n¿Ver pronóstico de la ciudad default (${formatCity(config.defaultCity)})? (s/n): `,
+    )?.trim()?.toLowerCase();
+
+    if (confirm === "s" || confirm === "si") {
+      city = config.defaultCity;
+    }
+  }
+
+  if (!city) {
+    const name = prompt("\nNombre de la ciudad: ")?.trim();
+    if (!name) {
+      printError("No se ingresó un nombre de ciudad.");
+      pause();
+      return;
+    }
+
+    try {
+      const result = await geocodeCity(name);
+      if (!result) {
+        printError(`No se encontró la ciudad "${name}".`);
+        pause();
+        return;
+      }
+      city = {
+        name: result.name,
+        country: result.country,
+        admin1: result.admin1,
+        latitude: result.latitude,
+        longitude: result.longitude,
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Error desconocido.";
+      printError("\nNo se pudo buscar la ciudad.");
+      printError(`   ${message}`);
+      pause();
+      return;
+    }
+  }
+
+  try {
+    const forecast = await get7DayForecast(city);
+    if (forecast.length === 0) {
+      printError("No hay datos de pronóstico disponibles.");
+      pause();
+      return;
+    }
+    printForecastTable(forecast, city, config.unit);
+    pause();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Error desconocido.";
+    printError("\nNo se pudo obtener el pronóstico.");
+    printError(`   ${message}`);
+    pause();
+  }
 }

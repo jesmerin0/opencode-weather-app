@@ -2,6 +2,7 @@ import {
   removeCity,
   searchAndAddCity,
   setDefaultCity,
+  show7DayForecast,
   showAllCitiesWeather,
   showDefaultCityWeather,
   toggleUnit,
@@ -33,6 +34,9 @@ async function main(): Promise<void> {
         break;
       case "5":
         await setDefaultCity(config);
+        break;
+      case "7":
+        await show7DayForecast(config);
         break;
       case "8":
         await toggleUnit(config);
