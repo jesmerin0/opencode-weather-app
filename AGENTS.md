@@ -3,7 +3,8 @@
 ## Project
 - Small Bun + TypeScript (ESM) CLI app (`type: module`); entrypoint is `index.ts`.
 - `README.md` is the product spec (Spanish UI): menu-driven weather CLI (default city, list cities, add/search city, delete city, set default, °C/°F toggle) and a compiled binary.
-- Modules: `src/ui.ts` (menu/input), `src/actions.ts` (option handlers), `src/api.ts` (Open-Meteo), `src/storage.ts` (global config), `src/types.ts`.
+- Modules: `src/ui.ts` (menu/input), `src/actions.ts` (option handlers), `src/api.ts` (Open-Meteo), `src/storage.ts` (global config), `src/colors.ts` (ANSI colors), `src/types.ts`.
+- Colors use `Bun.color(color, "ansi")` with `\x1b[0m` reset; Bun disables them when `NO_COLOR` is set, `FORCE_COLOR=0`, or `TERM=dumb`. `FORCE_COLOR=1` overrides all of those.
 - Config lives globally at `~/.config/weather-cli/config.json` (`%USERPROFILE%\.config\weather-cli\config.json` on Windows); created on first run. Stores `defaultCity`, `cities`, `unit`.
 - No test, lint, format, or CI scripts/config are defined yet (tests planned later).
 

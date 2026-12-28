@@ -1,3 +1,4 @@
+import { error, menu, success } from "./colors.ts";
 import type { AppConfig, City, TemperatureUnit } from "./types.ts";
 
 export function clearScreen(): void {
@@ -7,18 +8,19 @@ export function clearScreen(): void {
 export function printMenu(config: AppConfig): void {
   const unitLabel = config.unit === "celsius" ? "°C" : "°F";
   const cityCount = config.cities.length;
+  const border = menu("════════════════════════════════════════");
 
-  console.log("════════════════════════════════════════");
-  console.log("         WEATHER CLI");
-  console.log("════════════════════════════════════════");
-  console.log("  1. Clima de ciudad default");
-  console.log(`  2. Clima de todas las ciudades (${cityCount})`);
-  console.log("  3. Buscar y agregar ciudad");
-  console.log("  4. Eliminar ciudad");
-  console.log("  5. Establecer ciudad default");
-  console.log(`  8. Ajustes (${unitLabel})`);
-  console.log("  9. Salir");
-  console.log("════════════════════════════════════════");
+  console.log(border);
+  console.log(menu("         WEATHER CLI"));
+  console.log(border);
+  console.log(menu("  1. Clima de ciudad default"));
+  console.log(menu(`  2. Clima de todas las ciudades (${cityCount})`));
+  console.log(menu("  3. Buscar y agregar ciudad"));
+  console.log(menu("  4. Eliminar ciudad"));
+  console.log(menu("  5. Establecer ciudad default"));
+  console.log(menu(`  8. Ajustes (${unitLabel})`));
+  console.log(menu("  9. Salir"));
+  console.log(border);
 }
 
 export function prompt(message: string): string | null {
@@ -28,6 +30,14 @@ export function prompt(message: string): string | null {
 
 export function pause(): void {
   prompt("\nPresiona Enter para continuar...");
+}
+
+export function printSuccess(message: string): void {
+  console.log(success(message));
+}
+
+export function printError(message: string): void {
+  console.log(error(message));
 }
 
 export function formatCity(city: City): string {

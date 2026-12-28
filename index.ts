@@ -7,7 +7,7 @@ import {
   toggleUnit,
 } from "./src/actions.ts";
 import { loadConfig } from "./src/storage.ts";
-import { clearScreen, printMenu, prompt } from "./src/ui.ts";
+import { clearScreen, printError, printMenu, printSuccess, prompt } from "./src/ui.ts";
 
 async function main(): Promise<void> {
   const config = await loadConfig();
@@ -38,10 +38,10 @@ async function main(): Promise<void> {
         await toggleUnit(config);
         break;
       case "9":
-        console.log("\n¡Hasta luego!");
+        printSuccess("\n¡Hasta luego!");
         return;
       default:
-        console.log("\nOpción no válida. Intenta de nuevo.");
+        printError("\nOpción no válida. Intenta de nuevo.");
         prompt("Presiona Enter para continuar...");
         break;
     }

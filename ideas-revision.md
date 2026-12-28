@@ -1,6 +1,6 @@
 # Revisión Weather CLI
 
-- [ ] **Colores:** no hay ninguno; falta definir cyan (menú), amarillo (temp), verde/rojo (ok/error).
+- [x] **Colores:** cyan (menú), amarillo (temp), verde (ok), rojo (error) aplicados con `Bun.color`.
 - [x] **AGENTS.md:** actualizado; ya no dice que `index.ts` es stub y refleja la app en funcionamiento.
 - [ ] **Ciudades:** geocoding solo trae 1 resultado; nombres ambiguos pueden fallar.
 - [ ] **Tests:** no existen; conviene al menos probar storage y las APIs con mocks.
