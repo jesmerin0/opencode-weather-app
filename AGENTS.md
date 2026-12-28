@@ -1,14 +1,17 @@
 # AGENTS.md
 
 ## Project
-- Small Bun + TypeScript (ESM) CLI app (`type: module`); current entrypoint is `index.ts`.
-- `README.md` is the product spec (Spanish UI): menu-driven weather CLI (default city, list cities, add/search city, delete city, set default, °C/°F setting) and a future compiled binary.
-- No test, lint, format, build, or CI scripts/config are defined yet.
+- Small Bun + TypeScript (ESM) CLI app (`type: module`); entrypoint is `index.ts`.
+- `README.md` is the product spec (Spanish UI): menu-driven weather CLI (default city, list cities, add/search city, delete city, set default, °C/°F toggle) and a compiled binary.
+- Modules: `src/ui.ts` (menu/input), `src/actions.ts` (option handlers), `src/api.ts` (Open-Meteo), `src/storage.ts` (global config), `src/types.ts`.
+- Config lives globally at `~/.config/weather-cli/config.json` (`%USERPROFILE%\.config\weather-cli\config.json` on Windows); created on first run. Stores `defaultCity`, `cities`, `unit`.
+- No test, lint, format, or CI scripts/config are defined yet (tests planned later).
 
 ## Commands
 - Install deps: `bun install`
 - Run app: `bun index.ts`
 - Typecheck: `bun run typecheck` (runs `bun check`, not `tsc`)
+- Build executable: `bun build ./index.ts --compile --outfile weather-cli` (produces `weather-cli.exe` on Windows, ~160 MB; do not commit the binary)
 
 ## Implementation notes
 - Weather data flow (from `README.md`): geocode city name via Open-Meteo Geocoding API, then fetch forecast from Open-Meteo Forecast API using returned latitude/longitude.

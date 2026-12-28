@@ -4,7 +4,10 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "build": "bun build --compile index.ts --outfile weather-cli",
+    "dev": "bun run index.ts --watch",
+    "start": "bun run index.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"
