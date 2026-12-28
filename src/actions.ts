@@ -1,4 +1,4 @@
-import { geocodeCity, getCurrentWeather, get7DayForecast } from "./api.ts";
+import { geocodeCity, geocodeCities, getCurrentWeather, get7DayForecast } from "./api.ts";
 import { temperature } from "./colors.ts";
 import { getConfigPath, saveConfig } from "./storage.ts";
 import {
@@ -10,8 +10,9 @@ import {
   printForecastTable,
   printSuccess,
   prompt,
+  selectFromList,
 } from "./ui.ts";
-import type { AppConfig, City } from "./types.ts";
+import type { AppConfig, City, GeocodingResult } from "./types.ts";
 
 function sameCity(a: City, b: City): boolean {
   return a.latitude === b.latitude && a.longitude === b.longitude;
@@ -74,12 +75,28 @@ export async function searchAndAddCity(config: AppConfig): Promise<void> {
   }
 
   try {
-    const result = await geocodeCity(name);
+    const results = await geocodeCities(name);
 
-    if (!result) {
+    if (results.length === 0) {
       printError(`No se encontró la ciudad "${name}".`);
       pause();
       return;
+    }
+
+    // Si solo hay un resultado, usarlo directamente.
+    // De lo contrario, mostrar lista para elegir.
+    let result: GeocodingResult;
+    if (results.length === 1) {
+      result = results[0]!;
+    } else {
+      const labels = results.map((r) => formatCity(r));
+      const selectedIndex = selectFromList(labels, "\nResultados encontrados:");
+      if (selectedIndex === null) {
+        console.log("Operación cancelada.");
+        pause();
+        return;
+      }
+      result = results[selectedIndex]!;
     }
 
     const city: City = {
@@ -248,12 +265,27 @@ export async function show7DayForecast(config: AppConfig): Promise<void> {
     }
 
     try {
-      const result = await geocodeCity(name);
-      if (!result) {
+      const results = await geocodeCities(name);
+      if (results.length === 0) {
         printError(`No se encontró la ciudad "${name}".`);
         pause();
         return;
       }
+
+      let result: GeocodingResult;
+      if (results.length === 1) {
+        result = results[0]!;
+      } else {
+        const labels = results.map((r) => formatCity(r));
+        const selectedIndex = selectFromList(labels, "\nResultados encontrados:");
+        if (selectedIndex === null) {
+          console.log("Operación cancelada.");
+          pause();
+          return;
+        }
+        result = results[selectedIndex]!;
+      }
+
       city = {
         name: result.name,
         country: result.country,

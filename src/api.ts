@@ -11,8 +11,12 @@ import type {
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 
-export async function geocodeCity(name: string): Promise<GeocodingResult | null> {
-  const url = `${GEOCODING_URL}?name=${encodeURIComponent(name)}&count=1&language=es&format=json`;
+/** Busca ciudades por nombre y devuelve hasta `count` coincidencias. */
+export async function geocodeCities(
+  name: string,
+  count: number = 10,
+): Promise<GeocodingResult[]> {
+  const url = `${GEOCODING_URL}?name=${encodeURIComponent(name)}&count=${count}&language=es&format=json`;
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -20,19 +24,19 @@ export async function geocodeCity(name: string): Promise<GeocodingResult | null>
   }
 
   const data = (await response.json()) as GeocodingResponse;
-  const result = data.results?.[0];
+  return (data.results ?? []).map((r) => ({
+    name: r.name,
+    country: r.country,
+    admin1: r.admin1,
+    latitude: r.latitude,
+    longitude: r.longitude,
+  }));
+}
 
-  if (!result) {
-    return null;
-  }
-
-  return {
-    name: result.name,
-    country: result.country,
-    admin1: result.admin1,
-    latitude: result.latitude,
-    longitude: result.longitude,
-  };
+/** Busca la primera ciudad por nombre (compatibilidad con la API anterior). */
+export async function geocodeCity(name: string): Promise<GeocodingResult | null> {
+  const results = await geocodeCities(name, 1);
+  return results[0] ?? null;
 }
 
 export async function getCurrentWeather(

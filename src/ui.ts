@@ -50,6 +50,27 @@ export function formatUnit(unit: TemperatureUnit): string {
   return unit === "celsius" ? "°C" : "°F";
 }
 
+/** Muestra una lista numerada y devuelve el índice seleccionado (1-based, o `null` si cancela). */
+export function selectFromList(items: string[], message: string): number | null {
+  if (items.length === 0) return null;
+
+  console.log(message);
+  for (let i = 0; i < items.length; i++) {
+    console.log(`  ${i + 1}. ${menu(items[i]!)}`);
+  }
+
+  const input = prompt("Seleccione una opción (Enter para cancelar): ")?.trim();
+  if (!input) return null;
+
+  const index = Number(input) - 1;
+  if (index < 0 || index >= items.length) {
+    printError("Selección inválida.");
+    return null;
+  }
+
+  return index;
+}
+
 export function printDivider(): void {
   console.log("────────────────────────────────────────");
 }
