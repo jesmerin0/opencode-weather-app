@@ -1,20 +1,19 @@
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { describe, it, expect } from "bun:test";
+
+type FetchMock = (url: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
+function setMockFetch(response: { ok: boolean; status?: number; json: () => Promise<unknown> }): void {
+  const fn = ((url: RequestInfo | URL, _init?: RequestInit) =>
+    Promise.resolve(response as unknown as Response)) as FetchMock & { preconnect?: () => void };
+  (fn as any).preconnect = () => {};
+  (globalThis as any).fetch = fn;
+}
 
 describe("getCurrentWeather", () => {
-  let origFetch: typeof globalThis.fetch;
-
-  beforeEach(() => {
-    origFetch = globalThis.fetch;
-  });
-
-  afterEach(() => {
-    globalThis.fetch = origFetch;
-  });
-
   it('llama a la URL con latitude y longitude correctas', async () => {
     let capturedUrl: string | undefined;
-    const mockFetch = (url: string) => {
-      capturedUrl = url;
+    const fn = ((url: RequestInfo | URL) => {
+      capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({
@@ -22,8 +21,9 @@ describe("getCurrentWeather", () => {
           current_units: { temperature_2m: "°C" },
         }),
       } as unknown as Response);
-    };
-    globalThis.fetch = mockFetch;
+    }) as FetchMock & { preconnect?: () => void };
+    (fn as any).preconnect = () => {};
+    (globalThis as any).fetch = fn;
 
     const { getCurrentWeather } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -35,13 +35,13 @@ describe("getCurrentWeather", () => {
   });
 
   it('devuelve temperatura con unit y time', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: true,
       json: () => Promise.resolve({
         current: { time: "2026-12-29T10:00", temperature_2m: 22.5 },
         current_units: { temperature_2m: "°C" },
       }),
-    } as unknown as Response);
+    });
 
     const { getCurrentWeather } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -54,13 +54,15 @@ describe("getCurrentWeather", () => {
 
   it('usa temperature_unit=celsius en la URL', async () => {
     let capturedUrl: string | undefined;
-    globalThis.fetch = (url: string) => {
-      capturedUrl = url;
+    const fn = ((url: RequestInfo | URL) => {
+      capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({ current: { time: "t", temperature_2m: 0 }, current_units: {} }),
       } as unknown as Response);
-    };
+    }) as FetchMock & { preconnect?: () => void };
+    (fn as any).preconnect = () => {};
+    (globalThis as any).fetch = fn;
 
     const { getCurrentWeather } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -71,13 +73,15 @@ describe("getCurrentWeather", () => {
 
   it('usa temperature_unit=fahrenheit en la URL cuando unit es fahrenheit', async () => {
     let capturedUrl: string | undefined;
-    globalThis.fetch = (url: string) => {
-      capturedUrl = url;
+    const fn = ((url: RequestInfo | URL) => {
+      capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({ current: { time: "t", temperature_2m: 72.5 }, current_units: {} }),
       } as unknown as Response);
-    };
+    }) as FetchMock & { preconnect?: () => void };
+    (fn as any).preconnect = () => {};
+    (globalThis as any).fetch = fn;
 
     const { getCurrentWeather } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -87,12 +91,12 @@ describe("getCurrentWeather", () => {
   });
 
   it('lanza error cuando temperature_2m no es number', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: true,
       json: () => Promise.resolve({
         current: { time: "2026-12-29T10:00", temperature_2m: null as unknown as number },
       }),
-    } as unknown as Response);
+    });
 
     const { getCurrentWeather } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -100,10 +104,11 @@ describe("getCurrentWeather", () => {
   });
 
   it('lanza error cuando HTTP response no es OK', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: false,
       status: 500,
-    } as unknown as Response);
+      json: () => Promise.resolve({}),
+    });
 
     const { getCurrentWeather } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -111,12 +116,12 @@ describe("getCurrentWeather", () => {
   });
 
   it('usa fallback de unit cuando current_units está ausente', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: true,
       json: () => Promise.resolve({
         current: { time: "t", temperature_2m: 0 },
       }),
-    } as unknown as Response);
+    });
 
     const { getCurrentWeather } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -128,12 +133,12 @@ describe("getCurrentWeather", () => {
   });
 
   it('usa time vacío cuando current.time está ausente', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: true,
       json: () => Promise.resolve({
         current: { temperature_2m: 10 },
       }),
-    } as unknown as Response);
+    });
 
     const { getCurrentWeather } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -143,20 +148,10 @@ describe("getCurrentWeather", () => {
 });
 
 describe("get7DayForecast", () => {
-  let origFetch: typeof globalThis.fetch;
-
-  beforeEach(() => {
-    origFetch = globalThis.fetch;
-  });
-
-  afterEach(() => {
-    globalThis.fetch = origFetch;
-  });
-
   it('llama a la URL con latitude y longitude correctas', async () => {
     let capturedUrl: string | undefined;
-    const mockFetch = (url: string) => {
-      capturedUrl = url;
+    const fn = ((url: RequestInfo | URL) => {
+      capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({
@@ -171,8 +166,9 @@ describe("get7DayForecast", () => {
           },
         }),
       } as unknown as Response);
-    };
-    globalThis.fetch = mockFetch;
+    }) as FetchMock & { preconnect?: () => void };
+    (fn as any).preconnect = () => {};
+    (globalThis as any).fetch = fn;
 
     const { get7DayForecast } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -193,10 +189,10 @@ describe("get7DayForecast", () => {
       precipitation_sum: [0, 5.2],
       weathercode: [0, 3],
     };
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: true,
       json: () => Promise.resolve({ daily: mockDaily }),
-    } as unknown as Response);
+    });
 
     const { get7DayForecast } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -214,7 +210,7 @@ describe("get7DayForecast", () => {
   });
 
   it('lanza error cuando daily.time está vacío', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: true,
       json: () => Promise.resolve({
         daily: {
@@ -227,7 +223,7 @@ describe("get7DayForecast", () => {
           weathercode: [],
         },
       }),
-    } as unknown as Response);
+    });
 
     const { get7DayForecast } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -235,10 +231,11 @@ describe("get7DayForecast", () => {
   });
 
   it('lanza error cuando HTTP response no es OK', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: false,
       status: 429,
-    } as unknown as Response);
+      json: () => Promise.resolve({}),
+    });
 
     const { get7DayForecast } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -246,10 +243,10 @@ describe("get7DayForecast", () => {
   });
 
   it('lanza error cuando daily está ausente', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: true,
       json: () => Promise.resolve({}),
-    } as unknown as Response);
+    });
 
     const { get7DayForecast } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };
@@ -257,7 +254,7 @@ describe("get7DayForecast", () => {
   });
 
   it('maneja valores undefined en el daily con fallback a 0', async () => {
-    globalThis.fetch = () => Promise.resolve({
+    setMockFetch({
       ok: true,
       json: () => Promise.resolve({
         daily: {
@@ -270,7 +267,7 @@ describe("get7DayForecast", () => {
           weathercode: [null] as unknown as number[],
         },
       }),
-    } as unknown as Response);
+    });
 
     const { get7DayForecast } = await import("../../src/api/weather.ts");
     const city = { name: "Test", latitude: 45.4, longitude: -75.7 };

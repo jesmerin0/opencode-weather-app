@@ -8,7 +8,7 @@ describe("showDefaultCityWeather - lógica", () => {
       // Error + ayuda con opción 5
       expect(true).toBe(true); // Simula el branch de error
     } else {
-      expect.fail("defaultCity no debería estar definido aquí");
+      throw new Error("defaultCity no debería estar definido aquí");
     }
   });
 
@@ -34,7 +34,7 @@ describe("showDefaultCityWeather - lógica", () => {
       // Imprime error + ayuda con opción 3
       expect(true).toBe(true);
     } else {
-      expect.fail("cities no debería tener elementos aquí");
+      throw new Error("cities no debería tener elementos aquí");
     }
   });
 

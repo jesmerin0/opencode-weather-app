@@ -1,22 +1,23 @@
 import { describe, it, expect } from "bun:test";
+import type { AppConfig, City } from "../../src/types";
 
 describe("removeCity - lógica", () => {
   it('error cuando no hay ciudades para eliminar', async () => {
-    const config = { defaultCity: null, cities: [], unit: "celsius" as const };
+    const config = { defaultCity: null, cities: [] as City[], unit: "celsius" as const };
 
     if (config.cities.length === 0) {
       // Error + pause
       expect(true).toBe(true);
     } else {
-      expect.fail("cities no debería tener elementos aquí");
+      throw new Error("cities no debería tener elementos aquí");
     }
   });
 
   it('elimina la ciudad correcta por índice', async () => {
-    const city1 = { name: "A", latitude: 1, longitude: 2 };
-    const city2 = { name: "B", latitude: 3, longitude: 4 };
-    const city3 = { name: "C", latitude: 5, longitude: 6 };
-    const config = { defaultCity: null, cities: [city1, city2, city3], unit: "celsius" as const };
+    const city1: City = { name: "A", latitude: 1, longitude: 2 };
+    const city2: City = { name: "B", latitude: 3, longitude: 4 };
+    const city3: City = { name: "C", latitude: 5, longitude: 6 };
+    const config = { defaultCity: null, cities: [city1, city2, city3], unit: "celsius" as const } as AppConfig;
 
     // Eliminar la segunda (índice 1)
     const index = 1;
@@ -29,9 +30,9 @@ describe("removeCity - lógica", () => {
   });
 
   it('elimina la primera ciudad (índice 0)', async () => {
-    const city1 = { name: "First", latitude: 1, longitude: 2 };
-    const city2 = { name: "Second", latitude: 3, longitude: 4 };
-    const config = { defaultCity: null, cities: [city1, city2], unit: "celsius" as const };
+    const city1: City = { name: "First", latitude: 1, longitude: 2 };
+    const city2: City = { name: "Second", latitude: 3, longitude: 4 };
+    const config = { defaultCity: null, cities: [city1, city2], unit: "celsius" as const } as AppConfig;
 
     const index = 0;
     const removed = config.cities.splice(index, 1)[0];
@@ -41,9 +42,9 @@ describe("removeCity - lógica", () => {
   });
 
   it('elimina la última ciudad (índice length-1)', async () => {
-    const city1 = { name: "First", latitude: 1, longitude: 2 };
-    const city2 = { name: "Last", latitude: 3, longitude: 4 };
-    const config = { defaultCity: null, cities: [city1, city2], unit: "celsius" as const };
+    const city1: City = { name: "First", latitude: 1, longitude: 2 };
+    const city2: City = { name: "Last", latitude: 3, longitude: 4 };
+    const config = { defaultCity: null, cities: [city1, city2], unit: "celsius" as const } as AppConfig;
 
     const index = config.cities.length - 1;
     const removed = config.cities.splice(index, 1)[0];
@@ -52,13 +53,13 @@ describe("removeCity - lógica", () => {
   });
 
   it('al eliminar la ciudad default, actualiza a la primera o null', async () => {
-    const city1 = { name: "First", latitude: 1, longitude: 2 };
-    const city2 = { name: "Second", latitude: 3, longitude: 4 };
+    const city1: City = { name: "First", latitude: 1, longitude: 2 };
+    const city2: City = { name: "Second", latitude: 3, longitude: 4 };
     const config = {
-      defaultCity: city1,
+      defaultCity: city1 as City | null,
       cities: [city1, city2],
       unit: "celsius" as const,
-    };
+    } as AppConfig;
 
     // Eliminar la primera (que es default)
     const index = 0;
@@ -76,12 +77,12 @@ describe("removeCity - lógica", () => {
   });
 
   it('al eliminar la única ciudad, default queda null', async () => {
-    const city1 = { name: "Only", latitude: 1, longitude: 2 };
+    const city1: City = { name: "Only", latitude: 1, longitude: 2 };
     const config = {
-      defaultCity: city1,
+      defaultCity: city1 as City | null,
       cities: [city1],
       unit: "celsius" as const,
-    };
+    } as AppConfig;
 
     // Eliminar la única ciudad
     config.cities.splice(0, 1);
@@ -100,27 +101,28 @@ describe("removeCity - lógica", () => {
       // Operación cancelada
       expect(true).toBe(true);
     } else {
-      expect.fail("input no debería tener valor aquí");
+      throw new Error("input no debería tener valor aquí");
     }
   });
 
   it('índice inválido detecta error', async () => {
-    const config = { defaultCity: null, cities: [{ name: "A", latitude: 1, longitude: 2 }], unit: "celsius" as const };
+    const city: City = { name: "A", latitude: 1, longitude: 2 };
+    const config = { defaultCity: null, cities: [city], unit: "celsius" as const } as AppConfig;
 
     // Input "99" → índice 98
     const index = 98;
-    const city = config.cities[index];
+    const found = config.cities[index];
 
-    if (!city) {
+    if (!found) {
       // Error: selección inválida
       expect(true).toBe(true);
     } else {
-      expect.fail("La ciudad debería ser undefined aquí");
+      throw new Error("La ciudad debería ser undefined aquí");
     }
   });
 });
 
 // Helper sameCity inline para el test
-function sameCity(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): boolean {
+function sameCity(a: Pick<City, "latitude" | "longitude">, b: Pick<City, "latitude" | "longitude">): boolean {
   return a.latitude === b.latitude && a.longitude === b.longitude;
 }

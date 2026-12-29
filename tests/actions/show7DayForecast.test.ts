@@ -1,10 +1,11 @@
 import { describe, it, expect } from "bun:test";
+import type { City } from "../../src/types";
 
 describe("show7DayForecast - lógica", () => {
   it('pregunta si se usa la ciudad default cuando existe', async () => {
     const config = {
-      defaultCity: { name: "Ottawa", latitude: 45.4, longitude: -75.7 },
-      cities: [],
+      defaultCity: { name: "Ottawa", latitude: 45.4, longitude: -75.7 } as City | null,
+      cities: [] as City[],
       unit: "celsius" as const,
     };
 
@@ -12,7 +13,7 @@ describe("show7DayForecast - lógica", () => {
       // Muestra prompt para confirmar uso de default
       expect(config.defaultCity.name).toBe("Ottawa");
     } else {
-      expect.fail("defaultCity debería estar definido aquí");
+      throw new Error("defaultCity debería estar definido aquí");
     }
   });
 
@@ -20,7 +21,7 @@ describe("show7DayForecast - lógica", () => {
     const name = "Barcelona";
     if (!name) {
       // Error: No se ingresó un nombre.
-      expect.fail("El nombre debería tener valor aquí");
+      throw new Error("El nombre debería tener valor aquí");
     } else {
       expect(name).toBe("Barcelona");
     }
@@ -33,7 +34,7 @@ describe("show7DayForecast - lógica", () => {
 
     if (mockResults.length > 0) {
       // Hay resultados → crear ciudad
-      const result = mockResults[0];
+      const result = mockResults[0]!;
       const city = {
         name: result.name,
         country: result.country,
@@ -44,14 +45,14 @@ describe("show7DayForecast - lógica", () => {
       expect(city.name).toBe("Barcelona");
       expect(city.latitude).toBe(41.3874);
     } else {
-      expect.fail("results no debería estar vacío aquí");
+      throw new Error("results no debería estar vacío aquí");
     }
   });
 
   it('no muestra geocoding cuando hay un solo resultado', async () => {
     const results = [{ name: "Roma", latitude: 41.9, longitude: 12.5 }];
 
-    let city: any;
+    let city: { name: string; latitude: number; longitude: number } | undefined;
     if (results.length === 1) {
       // Auto-seleccionar sin mostrar lista
       city = {
@@ -71,7 +72,7 @@ describe("show7DayForecast - lógica", () => {
       // Error: No hay datos de pronóstico disponibles.
       expect(true).toBe(true);
     } else {
-      expect.fail("forecast no debería estar vacío aquí");
+      throw new Error("forecast no debería estar vacío aquí");
     }
   });
 
@@ -111,18 +112,16 @@ describe("show7DayForecast - lógica", () => {
       { date: "2026-12-30", weatherCode: 3, tempMax: 24, tempMin: 17, humidity: 65, windSpeed: 10.1, precipitation: 5.2 },
     ];
 
-    const city = { name: "Ottawa", latitude: 45.4, longitude: -75.7 };
-    const unit = "celsius" as const;
+    const city = { name: "Ottawa", latitude: 45.4, longitude: -75.7 } as City;
 
     expect(forecastItems.length).toBe(2);
     expect(city.name).toBe("Ottawa");
-    expect(unit).toBe("celsius");
   });
 
   it('el usuario puede cancelar con input vacío', async () => {
-    const confirm = ""; // User presses Enter to cancel
+    const confirm = "" as string; // User presses Enter to cancel
     if (confirm === "s" || confirm === "si") {
-      expect.fail("No debería confirmar con input vacío");
+      throw new Error("No debería confirmar con input vacío");
     } else {
       // Pide nombre manual
       expect(true).toBe(true);

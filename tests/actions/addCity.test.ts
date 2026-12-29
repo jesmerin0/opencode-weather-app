@@ -1,4 +1,5 @@
 import { describe, it, expect } from "bun:test";
+import type { AppConfig, City } from "../../src/types";
 
 describe("searchAndAddCity - lógica", () => {
   it('error cuando el nombre está vacío', async () => {
@@ -7,7 +8,7 @@ describe("searchAndAddCity - lógica", () => {
       // Error: No se ingresó un nombre de ciudad.
       expect(true).toBe(true);
     } else {
-      expect.fail("name no debería tener valor aquí");
+      throw new Error("name no debería tener valor aquí");
     }
   });
 
@@ -17,13 +18,13 @@ describe("searchAndAddCity - lógica", () => {
       // Error: No se encontró la ciudad.
       expect(true).toBe(true);
     } else {
-      expect.fail("results no debería tener elementos aquí");
+      throw new Error("results no debería tener elementos aquí");
     }
   });
 
   it('agrega una nueva ciudad al array', async () => {
-    const config = { defaultCity: null, cities: [], unit: "celsius" as const };
-    const newCity = { name: "Ottawa", country: "CA", latitude: 45.4, longitude: -75.7 };
+    const config = { defaultCity: null, cities: [] as City[], unit: "celsius" as const };
+    const newCity: City = { name: "Ottawa", country: "CA", latitude: 45.4, longitude: -75.7 };
 
     config.cities.push(newCity);
 
@@ -32,39 +33,39 @@ describe("searchAndAddCity - lógica", () => {
   });
 
   it('establece la primera ciudad como default cuando no hay default', async () => {
-    const city = { name: "First", country: "CA", latitude: 45.4, longitude: -75.7 };
-    const config = { defaultCity: null, cities: [city], unit: "celsius" as const };
+    const city: City = { name: "First", country: "CA", latitude: 45.4, longitude: -75.7 };
+    const config = { defaultCity: null, cities: [city], unit: "celsius" as const } as AppConfig;
 
     if (!config.defaultCity) {
       config.defaultCity = city;
-      success(`Ciudad establecida como default.`);
+      // success(`Ciudad establecida como default.`);  // solo lógica simulada
     }
 
     expect(config.defaultCity!.name).toBe("First");
   });
 
   it('detecta ciudad duplicada', async () => {
-    const existing = { name: "Ottawa", latitude: 45.4, longitude: -75.7 };
-    const newOne = { name: "Ottawa", country: "CA", latitude: 45.4, longitude: -75.7 };
+    const existing: Pick<City, "name" | "latitude" | "longitude"> = { name: "Ottawa", latitude: 45.4, longitude: -75.7 };
+    const newOne: City = { name: "Ottawa", country: "CA", latitude: 45.4, longitude: -75.7 };
 
     const existed = existing.latitude === newOne.latitude && existing.longitude === newOne.longitude;
     expect(existed).toBe(true);
   });
 
   it('no duplica ciudades', async () => {
-    const city1 = { name: "Ottawa", country: "CA", latitude: 45.4, longitude: -75.7 };
-    const config = { defaultCity: null, cities: [city1], unit: "celsius" as const };
+    const city1: City = { name: "Ottawa", country: "CA", latitude: 45.4, longitude: -75.7 };
+    const config = { defaultCity: null, cities: [city1], unit: "celsius" as const } as AppConfig;
 
     // Mismo ciudad por coordenadas
-    const sameCityKey = (c: typeof city1) => `${c.latitude},${c.longitude}`;
-    const newCity = { name: "Ottawa2", latitude: 45.4, longitude: -75.7 };
+    const sameCityKey = (c: Pick<City, "latitude" | "longitude">) => `${c.latitude},${c.longitude}`;
+    const newCity: City = { name: "Ottawa2", latitude: 45.4, longitude: -75.7 };
 
     const exists = config.cities.some(
       (saved) => saved.latitude === newCity.latitude && saved.longitude === newCity.longitude,
     );
 
     // En este caso sí existiría por coordenadas iguales
-    const newCity2 = { name: "Barcelona", latitude: 41.38, longitude: 2.16 };
+    const newCity2: City = { name: "Barcelona", latitude: 41.38, longitude: 2.16 };
     const exists2 = config.cities.some(
       (saved) => saved.latitude === newCity2.latitude && saved.longitude === newCity2.longitude,
     );
@@ -89,38 +90,34 @@ describe("searchAndAddCity - lógica", () => {
 
   it('prompt para setDefault funciona cuando no hay default', async () => {
     const config = {
-      defaultCity: null,
-      cities: [{ name: "A", latitude: 1, longitude: 2 }, { name: "B", latitude: 3, longitude: 4 }],
+      defaultCity: null as City | null,
+      cities: [{ name: "A", latitude: 1, longitude: 2 }, { name: "B", latitude: 3, longitude: 4 }] as City[],
       unit: "celsius" as const,
     };
 
     // User dice "s" para establecer como default
     const setDefault = "s";
     if (setDefault === "s" || setDefault === "si") {
-      config.defaultCity = config.cities[1];
+      config.defaultCity = config.cities[1]!;
       expect(config.defaultCity!.name).toBe("B");
     } else {
-      expect.fail("No debería llegar aquí con 's'");
+      throw new Error("No debería llegar aquí con 's'");
     }
   });
 
   it('cancela el setDefault cuando usuario dice "n"', async () => {
     const config = {
-      defaultCity: { name: "Default", latitude: 0, longitude: 0 },
-      cities: [{ name: "A", latitude: 1, longitude: 2 }],
+      defaultCity: { name: "Default", latitude: 0, longitude: 0 } as City,
+      cities: [{ name: "A", latitude: 1, longitude: 2 }] as City[],
       unit: "celsius" as const,
     };
 
-    const setDefault = "n";
+    const setDefault = "n" as string;
     if (setDefault === "s" || setDefault === "si") {
-      expect.fail("No debería establecer default con 'n'");
+      throw new Error("No debería establecer default con 'n'");
     } else {
       // No cambia defaultCity
       expect(config.defaultCity!.name).toBe("Default");
     }
   });
 });
-
-function success(_msg: string): void {
-  // Mock de success (solo para que compile)
-}

@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from "bun:test";
 
 describe("toggleUnit", () => {
-  let savedConfig: any;
-  const mockSaveSettings = (config: any) => {
+  let savedConfig: Record<string, unknown> | null;
+  const mockSaveSettings = (config: Record<string, unknown>) => {
     savedConfig = structuredClone(config);
   };
 
@@ -11,14 +11,14 @@ describe("toggleUnit", () => {
   });
 
   it('cambia de celsius a fahrenheit', async () => {
-    const config = { defaultCity: null, cities: [], unit: "celsius" as const };
-    let newUnit = config.unit === "celsius" ? "fahrenheit" : "celsius";
+    const config = { defaultCity: null, cities: [] as (Record<string, unknown>)[], unit: "celsius" as const };
+    let newUnit: "celsius" | "fahrenheit" = config.unit === "celsius" ? "fahrenheit" : "celsius";
     expect(newUnit).toBe("fahrenheit");
   });
 
   it('cambia de fahrenheit a celsius', async () => {
-    const config = { defaultCity: null, cities: [], unit: "fahrenheit" as const };
-    let newUnit = config.unit === "celsius" ? "fahrenheit" : "celsius";
+    const unitConfig: { unit: "celsius" | "fahrenheit" } = { unit: "fahrenheit" };
+    let newUnit: "celsius" | "fahrenheit" = unitConfig.unit === "celsius" ? "fahrenheit" : "celsius";
     expect(newUnit).toBe("celsius");
   });
 
