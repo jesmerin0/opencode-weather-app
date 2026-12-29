@@ -1,9 +1,9 @@
 import { describe, it, expect } from "bun:test";
 
-type FetchMock = (url: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+type FetchMock = (url: string | URL, init?: RequestInit) => Promise<Response>;
 
 function setMockFetch(response: { ok: boolean; status?: number; json: () => Promise<unknown> }): void {
-  const fn = ((url: RequestInfo | URL, _init?: RequestInit) =>
+  const fn = ((url: string | URL, _init?: RequestInit) =>
     Promise.resolve(response as unknown as Response)) as FetchMock & { preconnect?: () => void };
   (fn as any).preconnect = () => {};
   (globalThis as any).fetch = fn;
@@ -12,7 +12,7 @@ function setMockFetch(response: { ok: boolean; status?: number; json: () => Prom
 describe("getCurrentWeather", () => {
   it('llama a la URL con latitude y longitude correctas', async () => {
     let capturedUrl: string | undefined;
-    const fn = ((url: RequestInfo | URL) => {
+    const fn = ((url: string | URL) => {
       capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
@@ -54,7 +54,7 @@ describe("getCurrentWeather", () => {
 
   it('usa temperature_unit=celsius en la URL', async () => {
     let capturedUrl: string | undefined;
-    const fn = ((url: RequestInfo | URL) => {
+    const fn = ((url: string | URL) => {
       capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
@@ -73,7 +73,7 @@ describe("getCurrentWeather", () => {
 
   it('usa temperature_unit=fahrenheit en la URL cuando unit es fahrenheit', async () => {
     let capturedUrl: string | undefined;
-    const fn = ((url: RequestInfo | URL) => {
+    const fn = ((url: string | URL) => {
       capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
@@ -150,7 +150,7 @@ describe("getCurrentWeather", () => {
 describe("get7DayForecast", () => {
   it('llama a la URL con latitude y longitude correctas', async () => {
     let capturedUrl: string | undefined;
-    const fn = ((url: RequestInfo | URL) => {
+    const fn = ((url: string | URL) => {
       capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,

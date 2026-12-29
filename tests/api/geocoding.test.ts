@@ -12,7 +12,7 @@ function setMockFetch(response: { ok: boolean; status?: number; json: () => Prom
 describe("geocodeCities", () => {
   it('llama a la URL correcta con el nombre codificado', async () => {
     let capturedUrl: string | undefined;
-    const fn = ((url: RequestInfo | URL) => {
+    const fn = ((url: string | URL) => {
       capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
@@ -87,7 +87,7 @@ describe("geocodeCities", () => {
 
   it('pasa count=5 correctamente en la URL', async () => {
     let capturedUrl: string | undefined;
-    const fn = ((url: RequestInfo | URL) => {
+    const fn = ((url: string | URL) => {
       capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
@@ -134,7 +134,7 @@ describe("geocodeCity", () => {
 
   it('usa count=1 al hacer la llamada', async () => {
     let capturedUrl: string | undefined;
-    const fn = ((url: RequestInfo | URL) => {
+    const fn = ((url: string | URL) => {
       capturedUrl = url.toString();
       return Promise.resolve({
         ok: true,
