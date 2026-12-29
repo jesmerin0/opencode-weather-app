@@ -1,7 +1,7 @@
+import type { City } from "../types/City";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { mkdir } from "node:fs/promises";
-import type { AppConfig } from "./types.ts";
 
 const CONFIG_DIR = join(homedir(), ".config", "weather-cli");
 const CONFIG_FILE = join(CONFIG_DIR, "config.json");
@@ -16,6 +16,7 @@ export function getConfigPath(): string {
   return CONFIG_FILE;
 }
 
+/** Carga toda la configuración (ciudades + settings) en un AppConfig. */
 export async function loadConfig(): Promise<AppConfig> {
   const file = Bun.file(CONFIG_FILE);
 
@@ -26,7 +27,6 @@ export async function loadConfig(): Promise<AppConfig> {
 
   try {
     const data = (await file.json()) as Partial<AppConfig>;
-
     return {
       defaultCity: data.defaultCity ?? null,
       cities: Array.isArray(data.cities) ? data.cities : [],
@@ -41,4 +41,10 @@ export async function loadConfig(): Promise<AppConfig> {
 export async function saveConfig(config: AppConfig): Promise<void> {
   await mkdir(CONFIG_DIR, { recursive: true });
   await Bun.write(CONFIG_FILE, JSON.stringify(config, null, 2) + "\n");
+}
+
+interface AppConfig {
+  defaultCity: City | null;
+  cities: City[];
+  unit: "celsius" | "fahrenheit";
 }

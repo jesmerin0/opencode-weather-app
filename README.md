@@ -1,6 +1,6 @@
 ## Weather CLI APP
 
-El objetivo de esta aplicación es que creemos una aplicación de consola que pida que ingresemos la ciudad, Al final, generaremos un binario ejecutable.
+El objetivo de esta aplicación es que creemos una aplicación de consola que pida que ingresemos la ciudad. Al final, generaremos un binario ejecutable.
 
 ### Opciones:
 
@@ -33,16 +33,49 @@ bun init
 Esta es la apariencia que deseamos crear
 
 ```bash
-════════════════════════════════════════
+═══════════════════════════════════════
          WEATHER CLI
-════════════════════════════════════════
+═══════════════════════════════════════
   1. Clima de ciudad default
   2. Clima de todas las ciudades (1)
   3. Buscar y agregar ciudad
   4. Eliminar ciudad
   5. Establecer ciudad default
+  7. Pronóstico 7 días
   8. Ajustes (°C)
   9. Salir
-════════════════════════════════════════
+═══════════════════════════════════════
   Selecciona una opción: 5
+```
+
+## Ejecutar
+
+```bash
+bun run src/index.ts
+```
+
+## Construir ejecutable
+
+```bash
+bun run build
+```
+
+Esto genera `weather-cli.exe` (~160 MB en Windows). No se incluye en el repositorio.
+
+## Estructura del proyecto
+
+```
+src/
+├── index.ts                 # Entry point (CLI principal)
+├── presentation/            # UI layer
+│   ├── index.ts             # Barrel exports
+│   ├── ui.ts                # clearScreen
+│   ├── menu.ts              # printMenu, selectFromList
+│   ├── input.ts             # prompt, pause, selectFromList
+│   └── output.ts            # printDivider, printForecastTable, printSuccess, printError
+├── actions/                 # Handlers de opciones del menú
+├── api/                     # Open-Meteo API calls
+├── storage/                 # Persistencia de configuración
+├── types/                   # Tipos compartidos
+└── utils/                   # Helpers (colors, format)
 ```

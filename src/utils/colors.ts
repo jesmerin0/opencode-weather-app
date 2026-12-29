@@ -1,6 +1,6 @@
-export type ColorName = "cyan" | "yellow" | "green" | "red";
-
 const RESET = "\x1b[0m";
+
+export type ColorName = "cyan" | "yellow" | "green" | "red";
 
 export function colorize(text: string, color: ColorName): string {
   const code = Bun.color(color, "ansi");

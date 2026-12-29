@@ -1,14 +1,13 @@
-import {
-  removeCity,
-  searchAndAddCity,
-  setDefaultCity,
-  show7DayForecast,
-  showAllCitiesWeather,
-  showDefaultCityWeather,
-  toggleUnit,
-} from "./src/actions.ts";
-import { loadConfig } from "./src/storage.ts";
-import { clearScreen, printError, printMenu, printSuccess, prompt } from "./src/ui.ts";
+import { showDefaultCityWeather, showAllCitiesWeather } from "./actions/getWeather.ts";
+import { searchAndAddCity } from "./actions/addCity.ts";
+import { removeCity } from "./actions/removeCity.ts";
+import { setDefaultCity } from "./actions/setDefaultCity.ts";
+import { toggleUnit } from "./actions/toggleUnit.ts";
+import { show7DayForecast } from "./actions/show7DayForecast.ts";
+import { loadConfig } from "./storage/citiesStorage.ts";
+import { printMenu } from "./presentation/menu.ts";
+import { clearScreen } from "./presentation/ui.ts";
+import { printError, printSuccess, prompt, pause } from "./presentation/index.ts";
 
 async function main(): Promise<void> {
   const config = await loadConfig();
@@ -46,7 +45,7 @@ async function main(): Promise<void> {
         return;
       default:
         printError("\nOpción no válida. Intenta de nuevo.");
-        prompt("Presiona Enter para continuar...");
+        pause();
         break;
     }
   }
