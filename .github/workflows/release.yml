@@ -107,7 +107,8 @@ jobs:
           tag_name: v${{ steps.get_version.outputs.VERSION }}
           name: Release v${{ steps.get_version.outputs.VERSION }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
-            bin/weather-cli.exe/weather-cli.exe
-            bin/weather-cli/weather-cli
-            bin/weather-cli-darwin/weather-cli-darwin
+            bin/weather-cli.exe
+            bin/weather-cli
+            bin/weather-cli-darwin
